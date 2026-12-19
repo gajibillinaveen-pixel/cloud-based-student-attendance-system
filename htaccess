@@ -1,0 +1,16 @@
+RewriteEngine On
+
+# Forward Authorization header to PHP under Apache CGI/FastCGI
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Route /api/* requests to ../api/index.php
+RewriteRule ^api(/.*)?$ ../api/index.php [QSA,L]
+
+# Serve existing static files directly
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# SPA Fallback
+RewriteRule ^ index.html [L]

@@ -1,0 +1,39 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      APP_ENV: production
+      CLOUD_REGION: docker-cloud
+      DB_DRIVER: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: attendcloud
+      DB_USER: attendcloud
+      DB_PASS: attendcloud_secret
+      JWT_SECRET: change-this-in-production-to-64-random-hex-chars
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: attendcloud
+      MYSQL_USER: attendcloud
+      MYSQL_PASSWORD: attendcloud_secret
+      MYSQL_ROOT_PASSWORD: root_secret_change_me
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/schema.mysql.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  db_data:
